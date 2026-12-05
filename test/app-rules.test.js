@@ -302,3 +302,12 @@ test('strict mode lets you add a missing day right away', () => {
   assert.equal(res.outcome, 'applied');
   assert.deepEqual(r.view(res.state, NOW).openDays, []);
 });
+
+test('during blocking hours YouTube is blocked by every route a search result can link to', () => {
+  const list = policy.blocklist(withHours(), NOW);
+  // youtube.com also covers m.youtube.com, music.youtube.com and youtube.com/embed (iframes are checked too).
+  for (const site of ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'youtubekids.com', 'yt.be',
+    'youtube.googleapis.com', 'yewtu.be', 'piped.video']) {
+    assert.ok(list.includes(site), site);
+  }
+});
