@@ -278,3 +278,27 @@ test('hard blocks: adult, animated adult, pirate streaming, FMHY and piracy subr
   // Ordinary sites that happen to be listed on FMHY are not hard-blocked.
   for (const site of ['justwatch.com', 'loc.gov', 'github.com', 'dailymotion.com']) assert.ok(!outside.includes(site), site);
 });
+
+test('openDays lists the days with no blocking hours at all', () => {
+  // The schedule found on the laptop on 2026-12-05: Sunday to Friday, all day.
+  assert.deepEqual(r.openDays([{ days: [0, 1, 2, 3, 4, 5], start: '00:00', end: '00:00' }]), [6]);
+  assert.deepEqual(r.openDays(WEEKDAYS), [0, 6]);
+  assert.deepEqual(r.openDays([{ days: [0, 1, 2, 3, 4, 5, 6], start: '00:00', end: '00:00' }]), []);
+  // A window past midnight covers the start of the next day.
+  assert.deepEqual(r.openDays([{ days: [0, 1, 2, 3, 4, 5], start: '22:00', end: '02:00' }]), []);
+});
+
+test('the view reports open days, and none before any hours are set', () => {
+  assert.deepEqual(r.view(r.defaultState(), NOW).openDays, []);
+  assert.deepEqual(r.view(withHours(), NOW).openDays, [0, 6]);
+});
+
+test('strict mode lets you add a missing day right away', () => {
+  const sunToFri = [{ days: [0, 1, 2, 3, 4, 5], start: '00:00', end: '00:00' }];
+  let s = run(r.defaultState(), { type: 'schedule', schedule: sunToFri }).state;
+  s = run(s, { type: 'startStrict', until: NOW + 30 * DAY }).state;
+  const all = [{ days: [0, 1, 2, 3, 4, 5, 6], start: '00:00', end: '00:00' }];
+  const res = run(s, { type: 'schedule', schedule: all });
+  assert.equal(res.outcome, 'applied');
+  assert.deepEqual(r.view(res.state, NOW).openDays, []);
+});
