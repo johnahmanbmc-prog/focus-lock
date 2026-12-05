@@ -101,6 +101,17 @@ function scheduleCovers(a, b) {
   return true;
 }
 
+// Days of the week (0 = Sunday) with no blocking hours at all. On these days
+// YouTube, social media and streaming are open from midnight to midnight.
+function openDays(schedule) {
+  const week = coverage(schedule);
+  const out = [];
+  for (let d = 0; d < 7; d++) {
+    if (!week.subarray(d * 1440, (d + 1) * 1440).some(Boolean)) out.push(d);
+  }
+  return out;
+}
+
 function isBlockingActive(schedule, date) {
   const d = date || new Date();
   const minute = d.getDay() * 1440 + d.getHours() * 60 + d.getMinutes();
@@ -354,6 +365,7 @@ function view(state, now) {
     log: s.log,
     strict,
     blockingNow: s.settings.enabled && isBlockingActive(s.settings.schedule, new Date(now)),
+    openDays: s.settings.schedule.length ? openDays(s.settings.schedule) : [],
     categories: CATEGORIES,
     alwaysOn: ALWAYS_ON,
     unlockDelayHours: UNLOCK_DELAY / HOUR,
@@ -371,6 +383,7 @@ module.exports = {
   normalize,
   coverage,
   scheduleCovers,
+  openDays,
   isBlockingActive,
   cleanSite,
   isStrict,

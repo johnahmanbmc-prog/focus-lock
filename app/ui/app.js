@@ -4,6 +4,7 @@
 
 const api = window.focusLock;
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const $ = id => document.getElementById(id);
 let view = null;
 let hoursDirty = false;
@@ -118,6 +119,21 @@ function policyChip() {
   return el('span', { class: 'chip' }, el('span', { class: 'dot' }), 'Starting');
 }
 
+// Same as rules.openDays, for the hours being edited before they're saved.
+function openDaysOf(schedule) {
+  if (!schedule.length) return [];
+  return segmentsByDay(schedule).map((segs, d) => (segs.some(([s, e]) => e > s) ? -1 : d)).filter(d => d >= 0);
+}
+
+function showOpenDays(node, days) {
+  node.hidden = !days.length;
+  if (!days.length) return;
+  const names = days.map(d => FULL_DAY_NAMES[d]);
+  const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  node.textContent = 'No blocking hours on ' + list + '. YouTube, social media and streaming stay open all day then.'
+    + (view.strict ? ' Strict mode still lets you add those days.' : '');
+}
+
 function renderOverview() {
   const { settings, strict, blockingNow } = view;
   const hero = $('hero');
@@ -138,6 +154,9 @@ function renderOverview() {
   } else if (blockingNow) {
     title = 'Blocking now';
     detail = 'YouTube, social media, streaming and your sites are blocked.';
+  } else if (view.openDays.includes(new Date(view.now).getDay())) {
+    title = 'No blocking hours today';
+    detail = 'Only adult and pirate sites are blocked today. Add today to your blocking hours to block the rest.';
   } else {
     title = 'Outside your blocking hours';
     detail = 'Adult and pirate sites are still blocked.';
@@ -156,6 +175,7 @@ function renderOverview() {
     : settings.enabled ? 'Turning it off waits 24 hours.' : 'Turning it on happens right away.';
 
   renderWeek($('weekBar'), settings.schedule, view.now);
+  showOpenDays($('openDaysNote'), view.openDays);
 
   const list = $('pendingList');
   list.replaceChildren();
@@ -207,6 +227,7 @@ function markDirty() {
   hoursDirty = true;
   const schedule = readSchedule().filter(w => w.days.length && w.start && w.end);
   renderWeek($('weekBarEdit'), schedule, view.now);
+  showOpenDays($('openDaysEdit'), openDaysOf(schedule));
   $('saveHours').disabled = false;
 }
 
@@ -217,6 +238,7 @@ function renderHours(force) {
     box.replaceChildren(...settings.schedule.map(w => windowRow(w)));
     if (!settings.schedule.length) box.append(el('p', { class: 'empty', id: 'noHours' }, 'No hours set yet. Add a time window to start.'));
     renderWeek($('weekBarEdit'), settings.schedule, view.now);
+    showOpenDays($('openDaysEdit'), view.openDays);
     $('saveHours').disabled = true;
   }
   const lock = $('hoursLock');
