@@ -1,5 +1,5 @@
 {
-  "_comment": "Sites Focus Lock blocks through Chrome, Brave and Edge policy. A bare domain also blocks its subdomains; domain/path blocks that part of a site. 'categories' apply during the blocking hours when switched on in the app. 'always' apply whenever the blocker is on. The pirate list is a one-time pass (2026-11-15) over the top 20% of FMHY's streaming sections (its starred picks first); it is not updated automatically.",
+  "_comment": "Sites Focus Lock blocks through Chrome, Brave and Edge policy. A bare domain also blocks its subdomains; domain/path blocks that part of a site. 'categories' apply during the blocking hours when switched on in the app. 'always' apply whenever the blocker is on. 'browser-downloads' covers the download pages of the browsers the browser guard and App Control block, so their installers can't be fetched in Chrome, Brave or Edge. The pirate list is a one-time pass (2026-11-15) over the top 20% of FMHY's streaming sections (its starred picks first); it is not updated automatically.",
   "categories": {
     "youtube": [
       "mikuinv.apicalshark.dedyn.io",
@@ -316,6 +316,40 @@
       "reddit.com/r/MMAStreams",
       "reddit.com/r/nflstreams",
       "reddit.com/r/nbastreams"
+    ],
+    "browser-downloads": [
+      "download.mozilla.org",
+      "download-installer.cdn.mozilla.net",
+      "ftp.mozilla.org",
+      "archive.mozilla.org",
+      "firefox.com",
+      "getfirefox.com",
+      "mozilla.org/firefox",
+      "mozilla.org/en-US/firefox",
+      "mozilla.org/en-GB/firefox",
+      "opera.com",
+      "operacdn.com",
+      "vivaldi.com",
+      "torproject.org",
+      "duckduckgo.com/windows",
+      "duckduckgo.com/browser",
+      "waterfox.net",
+      "librewolf.net",
+      "floorp.app",
+      "browser.yandex.com",
+      "arc.net",
+      "zen-browser.app",
+      "palemoon.org",
+      "mullvad.net/en/browser",
+      "mullvad.net/en/download/browser",
+      "seamonkey-project.org",
+      "maxthon.com",
+      "slimjet.com",
+      "comodo.com/home/browsers-toolbars",
+      "avast.com/secure-browser",
+      "avg.com/secure-browser",
+      "ccleaner.com/ccleaner-browser",
+      "thorium.rocks"
     ]
   }
 }
