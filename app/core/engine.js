@@ -4,13 +4,14 @@
 //
 // policy: optional { apply(state, now), status() } that writes the browser
 // policies. The service passes one; development mode doesn't.
+// guard: optional { status() } of the browser guard, shown in the app.
 'use strict';
 
 const rules = require('./rules');
 const { createStore } = require('./store');
 const { blocklist } = require('./policy');
 
-function createEngine(file, { now = () => Date.now(), policy = null } = {}) {
+function createEngine(file, { now = () => Date.now(), policy = null, guard = null } = {}) {
   const store = createStore(file);
   let state = store.load();
 
@@ -32,10 +33,15 @@ function createEngine(file, { now = () => Date.now(), policy = null } = {}) {
   return {
     file,
     tick,
+    // Whether the blocker is on right now (it is unless turned off in the app).
+    isOn() {
+      return rules.settle(state, now()).settings.enabled;
+    },
     view() {
       const v = rules.view(state, now());
       v.blockedNow = blocklist(state, now());
       v.policy = policy ? policy.status() : { ok: null, development: true };
+      v.browserGuard = guard ? guard.status() : null;
       return v;
     },
     change(change) {

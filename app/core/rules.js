@@ -25,7 +25,8 @@ const ALWAYS_ON = [
   'Adult sites, including animated (hentai) sites',
   'Pirate streaming sites, FMHY and its mirrors, and piracy subreddits',
   'SafeSearch in Google and Bing, and YouTube Restricted Mode',
-  'Incognito, InPrivate and guest windows are turned off'
+  'Incognito, InPrivate and guest windows are turned off',
+  'Other browsers (Firefox, Opera, Vivaldi, Tor and more) and their download pages'
 ];
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;

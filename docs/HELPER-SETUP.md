@@ -8,7 +8,7 @@ When it's done:
 - The Focus Lock app is installed in `C:\Program Files\Focus Lock`, and its settings are in `C:\ProgramData\FocusLock`. Standard users can read those files but can't change or delete them.
 - Chrome, Brave and Edge block sites themselves, using browser policy that the Focus Lock service writes. There's no extension to install or remove. The service switches the block list when Yahya's blocking hours start and end.
 - In every one of those browsers, SafeSearch and YouTube Restricted Mode are always on. Incognito, InPrivate and guest windows are off, and so are secure DNS and Brave's Tor windows.
-- Other browsers (Firefox, Opera, Vivaldi, Tor and more) won't open. Other programs aren't affected.
+- Other browsers (Firefox, Opera, Vivaldi, Tor and more) are closed the moment they start, wherever they're installed, and their download pages are blocked. After step 4 they can't start at all. Other programs aren't affected.
 
 Yahya still changes his own hours, lists and strict mode in the app. The service applies the rules: looser changes wait 24 hours, and none are allowed during strict mode.
 
@@ -43,6 +43,11 @@ From now on, when something needs admin rights, Windows asks for the `FocusAdmin
 
 ## 4. Block other browsers
 
+**Don't skip this step.** Yahya doesn't need the admin password to install most browsers. If he cancels the admin prompt, Firefox (and several others) installs anyway, just for his account, in his own `AppData` folder. Two things stop those browsers:
+
+- **The browser guard** in the Focus Lock service. It's on as soon as Focus Lock is installed. Every few seconds it closes any blocked browser that's running, from any folder, and it blocks their download pages in Chrome, Brave and Edge. It also closes copies of Chromium that call themselves `chrome.exe` but aren't Google Chrome, since those ignore Chrome's block list. A browser could still flash open for a moment before it's closed.
+- **App Control**, set up below. It stops the browsers from starting at all. Windows enforces it, so it keeps working even if the service is stopped.
+
 This step uses App Control for Business, which is built into Windows 11 Pro, to block the browsers people use to get around a block list. Chrome, Brave and Edge keep working, because Focus Lock controls them through policy. **Everything else keeps working too.** This is a blocklist of browsers, not an allowlist, so work programs install and run as normal.
 
 The blocked browsers are:
@@ -58,7 +63,7 @@ The blocked browsers are:
 9. Floorp
 10. Yandex Browser
 
-Arc, Zen, Pale Moon and Mullvad Browser are blocked too.
+Arc, Zen, Pale Moon, Mullvad Browser, SeaMonkey, Maxthon, Slimjet, Comodo Dragon, Thorium and the Avast, AVG and CCleaner browsers are blocked too.
 
 Windows checks the name stored inside each program, not its file name. So renaming the .exe, running a portable copy from Downloads or a USB stick, or installing one from the Microsoft Store doesn't get around it. You don't need to block the Store itself.
 
@@ -85,10 +90,21 @@ To turn it off, run `Disable-BrowserBlock.ps1` as administrator. Uninstalling Fo
 
 This needs Windows 11 version 22H2 or later. To check, open **Settings > System > About**.
 
+## If a blocked browser is already installed
+
+App Control and the guard stop it from running, so it's harmless, but remove it to keep things tidy. Do this from **Yahya's own account**, because a browser installed after a cancelled admin prompt belongs to that account only.
+
+1. Open **Settings > Apps > Installed apps**, find the browser (for example **Mozilla Firefox**), and choose **Uninstall**. No admin password is needed for a copy that's installed just for Yahya.
+2. If it isn't listed, delete its folder. Firefox's is `%LOCALAPPDATA%\Mozilla Firefox` (paste that into the File Explorer address bar). Delete its shortcuts from the desktop and Start menu too.
+3. Optional: delete `%APPDATA%\Mozilla` to remove its saved history and logins.
+
+If the browser shows up in **Installed apps** under the admin account instead, uninstall it there with the admin password.
+
 ## Day to day
 
 - **Updates:** download the latest `FocusLock-Setup.exe` again and run it. It needs the admin password and keeps all the settings.
 - **The app says "The Focus Lock service isn't running":** sign in as `FocusAdmin`, open `services.msc`, and start **Focus Lock**. The browsers keep the last block list until then. Logs are in `C:\ProgramData\FocusLock\logs`.
+- **A browser closes by itself:** that's the browser guard. The log in `C:\ProgramData\FocusLock\logs` says which program it closed and where it was. If it closed a work program, tell Yahya so the rule can be removed.
 - **Uninstall:** go to **Settings > Apps > Installed apps > Focus Lock > Uninstall**, with the admin password. This removes the service, the browser block, the settings and every browser policy Focus Lock set. Policies set by anything else stay.
 
 ## What this doesn't cover

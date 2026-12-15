@@ -2,7 +2,7 @@
 
 A distraction blocker for Windows 11. The full design is in the [plan doc](https://claude.ai/artifact/A7Nu8QYV8HbXPG5BAJFfwS).
 
-Focus Lock is a desktop app plus a Windows service. The service writes Chrome, Brave and Edge **browser policies**, so the browsers do the blocking themselves and no extension is needed. An App Control policy blocks other browsers.
+Focus Lock is a desktop app plus a Windows service. The service writes Chrome, Brave and Edge **browser policies**, so the browsers do the blocking themselves and no extension is needed. The service also closes other browsers as soon as they start, and an App Control policy stops them from starting at all.
 
 ![Overview](docs/app-overview.png)
 
@@ -13,7 +13,7 @@ Focus Lock is a desktop app plus a Windows service. The service writes Chrome, B
 - **Always on in every browser:** SafeSearch in Google and Bing, YouTube Restricted Mode, no incognito/InPrivate/guest windows, no secure DNS, and no Tor windows in Brave.
 - **Strict mode:** locks the hours, the lists and the off switch until an end time. You can extend it but not shorten it.
 - **Early unlock:** ends strict mode 72 hours after you ask, unless you cancel. Your settings stay as they are, and **Re-arm** starts strict mode again.
-- **Other browsers** (Firefox, Opera, Opera GX, Vivaldi, Tor, DuckDuckGo, Waterfox, LibreWolf, Floorp, Yandex, Arc, Zen, Pale Moon, Mullvad) are blocked. Every other program runs as normal.
+- **Other browsers** (Firefox, Opera, Opera GX, Vivaldi, Tor, DuckDuckGo, Waterfox, LibreWolf, Floorp, Yandex, Arc, Zen, Pale Moon, Mullvad, SeaMonkey, Maxthon, Slimjet, Comodo Dragon, Thorium, the Avast/AVG/CCleaner browsers, and Chromium copies that aren't Google Chrome) are blocked wherever they're installed, including per-user installs in `AppData`. Their download pages are blocked too. Every other program runs as normal.
 
 ### Rules
 
@@ -39,7 +39,7 @@ To run the app from source during development: `cd app`, `npm install`, `npm sta
 
 | Part | Runs as | What it does |
 | --- | --- | --- |
-| Focus Lock service (`app/service.js`, run by WinSW) | SYSTEM | Owns the settings in `C:\ProgramData\FocusLock\state.json`. Applies the rules, writes the browser policies to `HKLM\SOFTWARE\Policies`, and serves the app on `127.0.0.1:47821` |
+| Focus Lock service (`app/service.js`, run by WinSW) | SYSTEM | Owns the settings in `C:\ProgramData\FocusLock\state.json`. Applies the rules, writes the browser policies to `HKLM\SOFTWARE\Policies`, closes blocked browsers (`app/core/browserguard.js`), and serves the app on `127.0.0.1:47821` |
 | Focus Lock app (`app/main.js`) | Yahya | The window and the tray icon. Reads the settings from the service and sends it changes |
 | `app/core/blocklists.json` | | The sites in each list |
 | `app/admin/install.ps1` | Administrator | Sets the folder permissions and installs the service |
